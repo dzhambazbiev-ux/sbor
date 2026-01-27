@@ -1,49 +1,49 @@
-API Gateway — JWT Middleware для платформы организации мероприятий
+![banner](https://placehold.co/1200x300?text=Sbor+Event+Platform)
 
-Кратко
-- Платформа: организация и управление мероприятиями (пользователи, события, билеты, уведомления).
-- Этот модуль: API Gateway на базе Gin с проверкой JWT и проксированием запросов к внутренним сервисам.
-- Основная логика авторизации реализована в [gateway/middleware/jwt.go](gateway/middleware/jwt.go).
+# Sbor — Event Platform 🎟️
 
-Идея
-API-шлюз принимает внешние HTTP-запросы, проверяет токен доступа (Bearer JWT) и, если он валиден, добавляет служебные заголовки `X-User-Id` и `X-User-Role`, после чего безопасно проксирует запрос к нужному внутреннему сервису (пользователи, билеты, события, уведомления).
+Микросервисная платформа для организации мероприятий: пользователи, события, билеты и уведомления. Проект демонстрирует построение распределённой системы на Go с API Gateway, JWT‑авторизацией и асинхронными событиями через Kafka.
 
-Технологии (по коду middleware)
-- Язык: Go
-- Веб-фреймворк: Gin (`github.com/gin-gonic/gin`)
-- Аутентификация: JWT (через внутренний пакет `gateway/jwtutil`, использующий `github.com/golang-jwt/jwt/v5`)
-- Стандартная библиотека Go: `net/http`, `strings`, `strconv`
+## Основные возможности
+- API Gateway с проверкой JWT и проксированием запросов
+- CRUD для пользователей, событий и билетов
+- Асинхронные уведомления через Kafka
+- Разделение на сервисы: user, event, ticket, notification
+- Конфигурация и запуск через Docker Compose
 
-Как работает JWT middleware
-1) Читает заголовок `Authorization`.
-2) Проверяет формат: `Authorization: Bearer <token>`.
-3) Валидирует токен и извлекает клеймы (`user_id`, `role`, `type=access`).
-4) Пробрасывает идентификатор и роль пользователя в заголовках `X-User-Id` и `X-User-Role` для downstream-сервисов.
-5) При ошибках возвращает 401 и JSON:
-   - `{"error": "missing authorization header"}`
-   - `{"error": "invalid authorization format"}`
-   - `{"error": "invalid token"}`
+## Стек технологий
+- Go 1.24 — основной язык
+- Gin — HTTP‑фреймворк
+- PostgreSQL — хранение данных
+- Kafka — событийное взаимодействие сервисов
+- Docker / Docker Compose — инфраструктура
+- JWT — аутентификация
 
-Быстрый старт
-Предусловия
-- Go (совместимая с `go.mod` версия)
-- Переменная окружения `JWT_SECRET` — секрет для проверки подписи токенов
+## Быстрый старт
+**Требования**
+- Docker + Docker Compose
 
-Установка и запуск (gateway)
-1) Установить зависимости:
-   go mod download
-2) Задать секрет JWT (пример для PowerShell):
-   $env:JWT_SECRET = "super_secret"
-3) Запустить шлюз из каталога `gateway`:
-   go run .
+**Установка**
+```bash
+git clone <repo-url>
+cd sbor
+cp .env.example .env
+```
 
-Использование
-- В запросах к защищённым маршрутам добавляйте заголовок:
-  Authorization: Bearer <JWT>
-- После успешной проверки downstream-сервисы получат:
-  - `X-User-Id: <числовой идентификатор>`
-  - `X-User-Role: <роль>`
+**Запуск**
+```bash
+docker compose up --build
+```
 
-Архитектура модуля (в контексте gateway)
-- Маршруты аутентификации могут идти без middleware (например, `/api/auth/*`).
-- Остальные маршруты проходят через JWT middleware и далее проксируются к внутренним сервисам.
+## Дополнительные команды
+```bash
+docker compose down      # остановка сервисов
+make lint               # линтинг Go‑кода
+make tidy               # обновление зависимостей
+```
+
+## Команда разработчиков
+- Dzhambulat - https://github.com/dzhambazbiev-ux — Backend Developer 👨‍💻
+- Suleiman - https://github.com/makaziev - Backend Developer 👨‍💻
+- Vakha - https://github.com/Strannik-chr- Backend Developer 👨‍💻
+- Dzhabrail - https://github.com/wiwiieie011- Backend Developer 👨‍💻
