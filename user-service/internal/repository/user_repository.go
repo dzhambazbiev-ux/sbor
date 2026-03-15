@@ -2,6 +2,7 @@ package repository
 
 import (
 	"errors"
+	"log/slog"
 
 	e "user-service/internal/errors"
 	"user-service/internal/models"
@@ -17,23 +18,24 @@ type UserRepository interface {
 }
 
 type userRepository struct {
-	db *gorm.DB
+	db     *gorm.DB
+	logger *slog.Logger
 }
 
-func NewUserRepository(db *gorm.DB) UserRepository {
-	return &userRepository{db: db}
+func NewUserRepository(db *gorm.DB, logger *slog.Logger) UserRepository {
+	return &userRepository{db: db, logger: logger}
 }
 
 func (r *userRepository) Create(user *models.User) error {
 	return r.db.Create(user).Error
 }
 
-
 func (r *userRepository) GetByID(id uint) (*models.User, error) {
 	var user models.User
 
 	if err := r.db.First(&user, id).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
+			r.logger.Debug("user not found by id", "id", id)
 			return nil, e.ErrUserNotFound
 		}
 		return nil, err
@@ -47,6 +49,7 @@ func (r *userRepository) GetByEmail(email string) (*models.User, error) {
 
 	if err := r.db.Where("email = ?", email).First(&user).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
+			r.logger.Debug("user not found by email", "email", email)
 			return nil, e.ErrUserNotFound
 		}
 		return nil, err
@@ -54,7 +57,6 @@ func (r *userRepository) GetByEmail(email string) (*models.User, error) {
 
 	return &user, nil
 }
-
 
 func (r *userRepository) Update(user *models.User) error {
 	return r.db.Save(user).Error
