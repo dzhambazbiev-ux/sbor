@@ -35,7 +35,7 @@ func main() {
 	log.Info("migrations completed")
 
 	// ---------- REPOSITORIES ----------
-	userRepo := repository.NewUserRepository(db)
+	userRepo := repository.NewUserRepository(db, log)
 
 	// ---------- TOKEN MANAGER ----------
 	tokenManager := utils.NewTokenManager(
